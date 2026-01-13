@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบทดสอบใบอนุญาตโดรน (CAAT) 40 ข้อ</title>
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #1a73e8; text-align: center; }
+        .question-box { margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 20px; }
+        .question-text { font-size: 1.2em; font-weight: bold; margin-bottom: 15px; color: #333; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { padding: 12px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; text-align: left; font-size: 1em; transition: all 0.2s; }
+        .option-btn:hover { background-color: #f8f9fa; border-color: #ccc; }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; }
+        .incorrect { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        .hidden { display: none; }
+        .result-box { text-align: center; padding: 40px; }
+        .score-text { font-size: 2em; font-weight: bold; color: #1a73e8; }
+        #next-btn, #restart-btn { background-color: #1a73e8; color: white; border: none; padding: 12px 24px; border-radius: 5px; font-size: 1em; cursor: pointer; margin-top: 20px; width: 100%; }
+        #next-btn:hover, #restart-btn:hover { background-color: #1558b0; }
+        .explanation { margin-top: 10px; padding: 10px; background-color: #e7f3fe; border-left: 4px solid #1a73e8; font-size: 0.9em; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-container">
+    <h1>CAAT Drone Exam Simulation</h1>
+    <div id="progress" style="text-align: right; color: #666; margin-bottom: 10px;">ข้อที่ 1 / 40</div>
+    <div id="quiz-content">
+        </div>
+    <button id="next-btn" class="hidden" onclick="nextQuestion()">ข้อถัดไป</button>
+</div>
+
+<div class="container hidden" id="result-container">
+    <div class="result-box">
+        <h1>สรุปผลการทดสอบ</h1>
+        <p>คุณทำได้</p>
+        <div class="score-text" id="final-score">0 / 40</div>
+        <p id="feedback-text"></p>
+        <button id="restart-btn" onclick="restartQuiz()">ทำแบบทดสอบอีกครั้ง</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "1. ท่านสามารถตรวจสอบข้อมูลรายละเอียดพื้นที่หวงห้ามเฉพาะ พื้นที่หวงห้ามเด็ดขาด และพื้นที่อันตราย ได้ที่ประกาศใด", options: ["ประกาศ กพท. เรื่อง กำหนดพื้นที่หวงห้ามฯ", "พ.ร.บ. การเดินอากาศ 2497", "ประกาศกระทรวงฯ 2558", "ข้อบังคับ กพท. ฉบับที่ 94"], ans: 0, exp: "เป็นประกาศหลักที่รวบรวมพิกัดพื้นที่หวงห้ามต่างๆ โดยเฉพาะ" },
+        { q: "2. ข้อใดเป็นเงื่อนไขก่อนทำการบินตามประกาศกระทรวงคมนาคม พ.ศ. 2558", options: ["ได้รับอนุญาตจากเจ้าของพื้นที่", "มีหนังสือการขึ้นทะเบียนผู้บังคับฯ ติดตัว", "ทำประกันภัยคุ้มครองบุคคลที่สาม", "ถูกทุกข้อ"], ans: 3, exp: "ต้องมีครบทั้ง 3 อย่าง: อนุญาตพื้นที่, ใบอนุญาต, ประกัน" },
+        { q: "3. ผู้บังคับหรือปล่อยอากาศยานซึ่งไม่มีนักบิน จะต้องปฏิบัติการบินตามข้อใด", options: ["บินโดยไม่รักษาระยะห่าง", "ขออนุญาตเข้าใช้พื้นที่ก่อนทำการบิน", "บินโดยไม่มีใบอนุญาตวิทยุ", "บินเวลากลางคืน"], ans: 1, exp: "ต้องขออนุญาตเจ้าของพื้นที่เสมอ" },
+        { q: "4. ข้อใดเป็นการทำการบินตามเงื่อนไขที่กำหนดถูกต้อง", options: ["บินถ่ายภาพโดยไม่ขออนุญาต", "ไม่รุกล้ำพื้นที่และรักษาระยะห่าง 30/50 ม.", "รักษาระยะห่างเพียง 10 เมตร", "บินรุกล้ำพื้นที่ถ้าไม่มีคน"], ans: 1, exp: "ต้องเคารพสิทธิพื้นที่และรักษาระยะปลอดภัยตามกฎหมาย" },
+        { q: "5. ก่อนจะทำการบินโดรนที่ติดตั้งกล้อง หรือน้ำหนักเกิน 2 กก. ต้องดำเนินการอย่างไร", options: ["ขึ้นทะเบียน กพท. เท่านั้น", "ขออนุญาต กสทช. เท่านั้น", "ขออนุญาต กสทช. และขึ้นทะเบียน กพท.", "บินได้เลยถ้ามีประกัน"], ans: 2, exp: "ต้องทำทั้ง 2 หน่วยงาน (CAAT และ NBTC)" },
+        { q: "6. ข้อใดคือการแบ่งประเภทโดรนตามน้ำหนัก ตามประกาศฯ ปี 2558", options: ["ไม่เกิน 250g, 250g-25kg, >25kg", "ไม่เกิน 2 กก., 2-25 กก., >25 กก.", "ไม่เกิน 4 กก., 4-25 กก., >25 กก.", "ไม่เกิน 7 กก., 7-25 กก., >25 กก."], ans: 1, exp: "เกณฑ์แบ่งคือ 2 กก. และ 25 กก." },
+        { q: "7. กฎหมายฉบับใดกำหนดเกี่ยวกับการอนุญาตและเงื่อนไขในการบังคับโดรน", options: ["ประกาศกระทรวงคมนาคม เรื่อง หลักเกณฑ์การขออนุญาตฯ พ.ศ. 2558", "ข้อบังคับ ฉบับที่ 94", "ประกาศ กพท. พื้นที่หวงห้าม", "พ.ร.บ. การเดินอากาศ"], ans: 0, exp: "คือกฎหมายลูกบทหลักที่ใช้ควบคุมโดรนทั่วไป" },
+        { q: "8. ห้ามทำการบินในระยะเท่าใดจากสนามบิน", options: ["3 กม.", "6 กม.", "9 กม. (5 ไมล์ทะเล)", "12 กม."], ans: 2, exp: "ระยะปลอดภัยสนามบินคือ 9 กิโลเมตร หรือ 5 ไมล์ทะเล" },
+        { q: "9. ข้อใดเป็นการทำการบิน 'นอกเงื่อนไข' (ทำผิดกฎ)", options: ["บินรักษาระยะห่าง", "บินกลางวัน", "บินขนส่งวัตถุอันตราย", "บินสูงไม่เกิน 90 ม."], ans: 2, exp: "ห้ามขนส่งวัตถุอันตรายเด็ดขาด" },
+        { q: "10. ข้อใดเป็นการบินนอกเหนือจากเงื่อนไขที่กฎหมายกำหนด", options: ["บินสูงเกิน 90 เมตร", "บินหลังพระอาทิตย์ตก", "บินเกินระยะสายตา (BVLOS)", "ถูกทุกข้อ"], ans: 3, exp: "ทุกข้อต้องขออนุญาตเป็นพิเศษ ปกติห้ามทำ" },
+        { q: "11. หนังสือขึ้นทะเบียนผู้บังคับโดรน มีอายุกี่ปี", options: ["2 ปี", "3 ปี", "4 ปี", "5 ปี"], ans: 0, exp: "ใบอนุญาตมีอายุ 2 ปี" },
+        { q: "12. พื้นที่ VT R1 Bangkok City ครอบคลุมพื้นที่ใด", options: ["รัศมี 19 กม. จากอนุสาวรีย์ชัยฯ", "รัศมี 19 กม. จากอนุสาวรีย์ประชาธิปไตย", "รัศมี 19 กม. จากสนามบินสุวรรณภูมิ", "รัศมี 19 กม. จากดอนเมือง"], ans: 0, exp: "VT R1 คือเขตห้ามบินใจกลางกรุงเทพฯ 19 กม. จากอนุสาวรีย์ชัยสมรภูมิ" },
+        { q: "13. โทษของการบินไม่เป็นไปตามเงื่อนไข (เช่น บินในเขตห้ามบิน) คืออะไร", options: ["ปรับ 50,000", "ปรับ 100,000", "จำคุกไม่เกิน 1 ปี หรือปรับไม่เกิน 40,000 หรือทั้งจำทั้งปรับ", "จำคุก 5 ปี"], ans: 2, exp: "จำคุก 1 ปี ปรับ 4 หมื่น" },
+        { q: "14. อากาศยานซึ่งไม่มีนักบิน ประเภทที่ควบคุมการบินจากภายนอก หมายถึง", options: ["ไม่มีนักบินบนเครื่อง แต่คุมจากภายนอกได้", "มีนักบินบนเครื่อง", "คุมไม่ได้", "ไม่มีข้อถูก"], ans: 0, exp: "Remotely Piloted Aircraft (RPA)" },
+        { q: "15. สภาพอากาศแบบใดส่งผลเสียต่อการบังคับโดรน", options: ["อากาศร้อน", "หมอกหนา", "ฝนตก", "หมอกหนา ความชื้นสูง ฝนตก และเมฆฝนก่อตัว"], ans: 3, exp: "สภาพอากาศปิดและความชื้นเป็นอันตรายที่สุด" },
+        { q: "16. มีแรงที่เกิดขึ้นกับโดรนกี่แรง อะไรบ้าง", options: ["2 แรง", "3 แรง", "4 แรง: ยก, น้ำหนัก, ต้าน, ขับ", "4 แรง: ยก, ดัน, น้ำหนัก, ขับ"], ans: 2, exp: "Lift, Weight, Drag, Thrust" },
+        { q: "17. ไม่ควรปล่อยแบตเตอรี่ต่ำกว่ากี่ %", options: ["20-25%", "10%", "5%", "0%"], ans: 0, exp: "เพื่อถนอมเซลล์แบตเตอรี่และมีไฟเหลือบินกลับ" },
+        { q: "18. ความสูง 90 เมตร วัดจากอะไร", options: ["ระดับน้ำทะเล (MSL)", "ระดับพื้นดิน (AGL)", "ตึก", "สิ่งกีดขวาง"], ans: 1, exp: "Above Ground Level (AGL)" },
+        { q: "19. อุปกรณ์ใดทำหน้าที่หมุนใบพัด", options: ["มอเตอร์", "ESC", "แบตเตอรี่", "Flight Controller"], ans: 0, exp: "มอเตอร์แปลงไฟฟ้าเป็นแรงหมุน" },
+        { q: "20. อุปกรณ์ใดสร้างแรงยก (Lift)", options: ["มอเตอร์", "ใบพัด", "เฟรม", "ขาสกี"], ans: 1, exp: "ใบพัดตัดอากาศทำให้เกิดแรงยก" },
+        { q: "21. สภาพอากาศที่มีผลต่อโดรนข้อใดถูก", options: ["ลมแรงไม่มีผล", "อากาศเย็นสร้างแรงยกได้ดีกว่าร้อน", "ความชื้นไม่มีผล", "ไม่ต้องตรวจอากาศ"], ans: 1, exp: "อากาศเย็นหนาแน่นกว่า ใบพัดเกาะอากาศได้ดีกว่า" },
+        { q: "22. ห้วงอากาศเฉพาะมีกี่ประเภท", options: ["2", "3: หวงห้ามเด็ดขาด, หวงห้ามเฉพาะ, อันตราย", "4", "1"], ans: 1, exp: "Prohibited, Restricted, Danger" },
+        { q: "23. ตรวจสอบพื้นที่หวงห้ามจากไหน", options: ["Google Map", "Google Earth Pro + ไฟล์ CAAT", "ถามเพื่อน", "ป้ายจราจร"], ans: 1, exp: "ใช้ไฟล์ KMZ จาก CAAT เปิดใน Google Earth" },
+        { q: "24. บินในบ้านแต่อยู่ในเขต 9 กม. รอบสนามบิน ต้องขอไหม", options: ["ไม่ต้อง", "ขอแค่ กพท.", "ต้องขอสนามบินและ กพท.", "ไม่ต้องขอใคร"], ans: 2, exp: "อยู่ในเขตปลอดภัยการเดินอากาศ ต้องขออนุญาตเสมอ" },
+        { q: "25. ขั้นตอนขออนุญาตพื้นที่หวงห้าม", options: ["ขอ กพท. อย่างเดียว", "ขอเจ้าของที่อย่างเดียว", "ขอเจ้าของที่ -> ขอ กพท.", "บินได้เลย"], ans: 2, exp: "ต้องได้หนังสือยินยอมจากเจ้าของพื้นที่ก่อนยื่น กพท." },
+        { q: "26. พื้นที่ใดต้องขออนุญาตสนามบินทุกกรณี", options: ["ระยะ 9 กม. รอบสนามบิน", "ชุมชน", "ที่โล่ง", "กทม."], ans: 0, exp: "เขตปลอดภัยการเดินอากาศ" },
+        { q: "27. VT R1 รัศมีเท่าไหร่", options: ["10 กม.", "19 กม.", "25 กม.", "5 กม."], ans: 1, exp: "19 กิโลเมตร" },
+        { q: "28. ผลกระทบจากหมอก/ฝุ่น ต่อสายตา", options: ["เห็นชัดขึ้น", "รู้สึกวัตถุอยู่ 'ไกล' กว่าจริง", "รู้สึกวัตถุอยู่ 'ใกล้' กว่าจริง", "ไม่มีผล"], ans: 1, exp: "ภาพมัวทำให้สมองกะระยะผิดว่าอยู่ไกล" },
+        { q: "29. ทัศนคติ 'ฉันเก่งที่สุด' คืออันตรายแบบใด", options: ["Macho (อวดเก่ง)", "Anti-authority", "Impulsivity", "Resignation"], ans: 0, exp: "ความมั่นใจเกินเหตุ (Ego)" },
+        { q: "30. แอลกอฮอล์ส่งผลอย่างไร", options: ["รับรู้ดีขึ้น", "ความสามารถในการรับรู้ต่ำลง", "ตื่นตัว", "ไม่มีผล"], ans: 1, exp: "ลดประสิทธิภาพการสั่งการและตัดสินใจ" },
+        { q: "31. ความเหนื่อยล้าเกิดจาก", options: ["นอนไม่พอ", "เครียด", "งานหนัก", "ถูกทุกข้อ"], ans: 3, exp: "ปัจจัยทางกายและใจ" },
+        { q: "32. แบตเตอรี่บวมทำอย่างไร", options: ["เลิกใช้/ปรึกษาผู้เชี่ยวชาญ", "ใช้ต่อ", "แช่เย็นแล้วใช้", "ทิ้งถังขยะทั่วไป"], ans: 0, exp: "เสี่ยงระเบิด ห้ามใช้" },
+        { q: "33. Human Error เป็นสาเหตุอุบัติเหตุกี่ %", options: ["50%", "70-80%", "100%", "10%"], ans: 1, exp: "อุบัติเหตุส่วนใหญ่เกิดจากคน" },
+        { q: "34. ก่อนบินต้องทำอะไร", options: ["ตรวจโดรน", "ศึกษาพื้นที่", "ขออนุญาต", "ถูกทุกข้อ"], ans: 3, exp: "Pre-flight check" },
+        { q: "35. หลังบินเสร็จตรวจสอบอะไร", options: ["ไฟล์วิดีโอ", "ความเสียหายตัวเครื่อง/ใบพัด", "ไม่เช็ค", "แบต"], ans: 1, exp: "Post-flight check เพื่อความปลอดภัยครั้งหน้า" },
+        { q: "36. สิ่งที่ต้องพกติดตัวเวลาบิน", options: ["ใบเสร็จ", "ใบขึ้นทะเบียน + ประกันภัย", "บัตรปชช", "คู่มือ"], ans: 1, exp: "เอกสารบังคับตามกฎหมาย" },
+        { q: "37. กรณีใดควรลงจอดฉุกเฉิน", options: ["เสียการควบคุม", "มีเครื่องบินมา", "คนเดินเข้ามา", "ถูกทุกข้อ"], ans: 3, exp: "เมื่อไม่ปลอดภัย ต้องลงทันที" },
+        { q: "38. การบำรุงรักษาที่ถูกต้อง", options: ["ตามคู่มือผู้ผลิต", "แช่เย็นแบต", "เก็บที่ร้อน", "หยอดน้ำมันเอง"], ans: 0, exp: "คู่มือผู้ผลิตคือมาตรฐานที่สุด" },
+        { q: "39. ควรเลือกพื้นที่บินแบบใด", options: ["โล่งและเรียบ", "หญ้าสูง", "คนเยอะ", "บนถนน"], ans: 0, exp: "เพื่อความปลอดภัยของสัญญาณและการขึ้นลง" },
+        { q: "40. สิ่งใด 'ไม่ควร' ทำก่อนบิน", options: ["ตรวจอากาศ", "ดื่มแอลกอฮอล์", "พักผ่อน", "วางแผน"], ans: 1, exp: "เมาห้ามบิน" }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const q = questions[currentQuestion];
+        const container = document.getElementById("quiz-content");
+        document.getElementById("progress").innerText = `ข้อที่ ${currentQuestion + 1} / ${questions.length}`;
+        
+        let html = `<div class="question-box">
+            <div class="question-text">${q.q}</div>
+            <div class="options">`;
+        
+        q.options.forEach((opt, index) => {
+            html += `<button class="option-btn" onclick="checkAnswer(this, ${index})">${opt}</button>`;
+        });
+        
+        html += `</div><div class="explanation" id="exp-${currentQuestion}">💡 <b>เฉลย:</b> ${q.options[q.ans]} <br> ${q.exp}</div></div>`;
+        
+        container.innerHTML = html;
+        document.getElementById("next-btn").classList.add("hidden");
+    }
+
+    function checkAnswer(btn, index) {
+        const q = questions[currentQuestion];
+        const allBtns = document.querySelectorAll(".option-btn");
+        const expBox = document.getElementById(`exp-${currentQuestion}`);
+        
+        allBtns.forEach(b => b.disabled = true); // Disable all buttons
+        
+        if (index === q.ans) {
+            btn.classList.add("correct");
+            score++;
+        } else {
+            btn.classList.add("incorrect");
+            allBtns[q.ans].classList.add("correct"); // Show correct one
+        }
+        
+        expBox.style.display = "block";
+        
+        // Show Next button or Finish logic
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.classList.remove("hidden");
+        if (currentQuestion === questions.length - 1) {
+            nextBtn.innerText = "ดูผลคะแนน";
+        }
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-container").classList.add("hidden");
+        document.getElementById("result-container").classList.remove("hidden");
+        document.getElementById("final-score").innerText = `${score} / ${questions.length}`;
+        
+        let feedback = "";
+        if(score >= 32) feedback = "ยอดเยี่ยม! คุณพร้อมสอบแล้ว (ผ่านเกณฑ์ 80%)";
+        else if(score >= 20) feedback = "ดีครับ แต่ควรทบทวนจุดที่ผิดเพิ่มอีกนิด";
+        else feedback = "ควรกลับไปอ่านคู่มือใหม่ แล้วลองทดสอบอีกครั้งนะครับ";
+        
+        document.getElementById("feedback-text").innerText = feedback;
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        document.getElementById("result-container").classList.add("hidden");
+        document.getElementById("quiz-container").classList.remove("hidden");
+        document.getElementById("next-btn").innerText = "ข้อถัดไป";
+        loadQuestion();
+    }
+
+    // Initialize
+    loadQuestion();
+</script>
+
+</body>
+</html>
